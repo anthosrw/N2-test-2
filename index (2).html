@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set your 6‑month cartridge reminder</title>
+  <meta name="description" content="Add a 6‑month pool cartridge replacement reminder to your calendar. Works with Google Calendar, Outlook, and Apple Calendar (.ics).">
+  <style>
+    :root {
+      --brand:#00639a;
+      --brand-2:#00a6e0;
+      --ink:#0b1520;
+      --sub:#4b5b6b;
+      --bg:#f6fbff;
+      --card:#ffffff;
+      --border:#d9e9f7;
+    }
+    * { box-sizing:border-box }
+    html,body { height:100% }
+    body {
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--ink); background:linear-gradient(180deg,var(--bg),#fff 60%);
+      display:flex; align-items:center; justify-content:center; padding:24px;
+    }
+    .card {
+      width:100%; max-width:720px; background:var(--card); border:1px solid var(--border);
+      border-radius:20px; padding:24px; box-shadow:0 12px 40px rgba(0,0,0,.08);
+    }
+    header {
+      display:flex; align-items:center; gap:12px; margin-bottom:12px;
+    }
+    .logo { width:28px; height:28px; border-radius:7px; background:linear-gradient(135deg,var(--brand),var(--brand-2)); }
+    h1 { font-size:1.25rem; margin:0 }
+    p.lead { margin:.25rem 0 1rem; color:var(--sub) }
+    .pill { display:inline-block; background:#e8f5ff; color:#044b83; padding:4px 10px; border-radius:999px; font-size:.8rem; }
+    .when { margin:.25rem 0 1rem; font-weight:600 }
+    .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); margin-top:12px }
+    a.button {
+      display:block; text-decoration:none; text-align:center; padding:14px 16px; border-radius:14px;
+      border:1px solid var(--border); color:var(--ink); background:#fff;
+    }
+    a.button.primary { background:var(--brand); color:#fff; border-color:var(--brand) }
+    a.button.ms { background:#0078d4; color:#fff; border-color:#0078d4 }
+    footer { margin-top:14px; color:var(--sub); font-size:.85rem }
+    .notice { margin-top:10px; font-size:.8rem; color:var(--sub) }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header>
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>Set your 6‑month cartridge reminder</h1>
+        <p class="lead">One tap to add an all‑day event six months from today.</p>
+      </div>
+    </header>
+
+    <span class="pill">Pool equipment pad &middot; Mineral cartridge</span>
+    <p id="when" class="when">Date: …</p>
+
+    <div class="grid">
+      <a id="g" class="button primary" href="#" rel="noopener">Add to Google Calendar</a>
+      <a id="o" class="button ms" href="#" rel="noopener">Add to Outlook (Outlook.com)</a>
+      <a id="ob" class="button" href="#" rel="noopener">Add to Outlook (Microsoft 365)</a>
+      <a id="i" class="button" href="#" download rel="noopener">Download .ics (Apple/Outlook)</a>
+    </div>
+
+    <p class="notice">If one option doesn’t open in your calendar app, try another. All options create the same all‑day event.</p>
+
+    <footer>© Fluidra — “We turn water into a better world.”</footer>
+  </main>
+
+  <script>
+    function addMonthsClamped(d, m) {
+      const x = new Date(d.getTime());
+      const orig = x.getDate();
+      x.setDate(1);
+      x.setMonth(x.getMonth() + m);
+      const max = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate();
+      x.setDate(Math.min(orig, max));
+      return x;
+    }
+    function yyyymmdd(d) { return d.toISOString().slice(0,10).replace(/-/g,''); }
+    function isoDate(d) { return d.toISOString().slice(0,10); }
+
+    const title   = "Replace pool mineral cartridge";
+    const details = "Scan‑generated reminder. Replace the cartridge every 6 months.";
+    const loc     = "Pool equipment pad";
+
+    const now = new Date();
+    const start = addMonthsClamped(now, 6);
+    const end   = new Date(+start + 86400000);
+    document.getElementById('when').textContent = "Date: " + start.toLocaleDateString();
+
+    const g = new URL("https://calendar.google.com/calendar/render");
+    g.searchParams.set("action","TEMPLATE");
+    g.searchParams.set("text", title);
+    g.searchParams.set("details", details);
+    g.searchParams.set("location", loc);
+    g.searchParams.set("dates", yyyymmdd(start) + "/" + yyyymmdd(end));
+    document.getElementById('g').href = g.toString();
+
+    const o = new URL("https://outlook.live.com/calendar/0/deeplink/compose");
+    o.searchParams.set("subject", title);
+    o.searchParams.set("body", details);
+    o.searchParams.set("location", loc);
+    o.searchParams.set("startdt", isoDate(start));
+    o.searchParams.set("enddt", isoDate(end));
+    o.searchParams.set("allday","true");
+    document.getElementById('o').href = o.toString();
+
+    const ob = new URL("https://outlook.office.com/calendar/0/deeplink/compose");
+    ob.searchParams.set("subject", title);
+    ob.searchParams.set("body", details);
+    ob.searchParams.set("location", loc);
+    ob.searchParams.set("startdt", isoDate(start));
+    ob.searchParams.set("enddt", isoDate(end));
+    ob.searchParams.set("allday","true");
+    document.getElementById('ob').href = ob.toString();
+
+    const icsLines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Fluidra//Cartridge Reminder//EN",
+      "CALSCALE:GREGORIAN",
+      "BEGIN:VEVENT",
+      "UID="+(self.crypto?.randomUUID?.() || Math.random().toString(36).slice(2))+"@fluidra.ai",
+      "DTSTAMP="+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z/,"Z"),
+      "SUMMARY:"+title.replace(/\n/g,' '),
+      "DESCRIPTION:"+details.replace(/\n/g,' '),
+      "LOCATION:"+loc.replace(/\n/g,' '),
+      "DTSTART;VALUE=DATE="+yyyymmdd(start),
+      "DTEND;VALUE=DATE="+yyyymmdd(end),
+      "BEGIN:VALARM",
+      "TRIGGER:-P7D",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:Reminder in 7 days",
+      "END:VALARM",
+      "BEGIN:VALARM",
+      "TRIGGER:-P0D",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:Reminder today",
+      "END:VALARM",
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ];
+    const icsBlob = new Blob([icsLines.join("\n")], {type:"text/calendar;charset=utf-8"});
+    const icsUrl = URL.createObjectURL(icsBlob);
+    const i = document.getElementById('i');
+    i.href = icsUrl;
+    i.download = "cartridge-reminder-" + yyyymmdd(start) + ".ics";
+  </script>
+</body>
+</html>
